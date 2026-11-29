@@ -1,0 +1,153 @@
+.wave-chapter {
+  grid-template-rows: 1fr;
+}
+
+.wave-slide {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.65em;
+}
+
+.wave-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.45em;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9em;
+}
+
+.wave-categories span {
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 0.25em;
+  padding: 0.1em 0.65em;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.wave-categories input:checked + span {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--ivory);
+}
+
+.wave-categories input:focus-visible + span {
+  outline: 2px solid #9b672d;
+  outline-offset: 2px;
+}
+
+.wave-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wave-chart {
+  --wave-label: 6em;
+  --wave-gap: 0.7em;
+  --wave-cluster-label: 4.2em;
+  --wave-value-space: 3.7em;
+  align-self: center;
+  font-size: 0.94em;
+}
+
+.wave-plot-group {
+  display: grid;
+  grid-template-columns: var(--wave-label) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--wave-gap);
+  padding-block: 0.2em;
+  border-top: 1px solid var(--rule);
+}
+
+.wave-plot-group h3 {
+  color: var(--green);
+  font-size: 1.1em;
+}
+
+.wave-plot-rows {
+  direction: ltr;
+  display: grid;
+  margin: 0;
+  padding: 0 var(--wave-value-space) 0 0;
+  list-style: none;
+}
+
+.wave-bar-row {
+  display: grid;
+  grid-template-columns: var(--wave-cluster-label) minmax(0, 1fr);
+  min-height: 1.32em;
+  line-height: 1.32;
+}
+
+.wave-bar-cluster {
+  align-self: center;
+  justify-self: start;
+  color: var(--green);
+}
+
+.wave-bar-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px);
+  background-size: 25% 100%;
+  box-shadow: 1px 0 var(--rule);
+}
+
+.wave-bar-fill {
+  width: var(--value);
+  height: 0.72em;
+  border-radius: 999px;
+  background: #75998a;
+}
+
+.wave-bar-low .wave-bar-fill {
+  background: #c48e46;
+}
+
+.wave-bar-value, .wave-bar-missing {
+  position: absolute;
+  left: calc(var(--value, 0%) + 0.32em);
+  width: max-content;
+  line-height: 1;
+}
+
+.wave-bar-missing {
+  color: var(--muted);
+}
+
+.wave-percent-axis {
+  margin: 0.08em calc(var(--wave-label) + var(--wave-gap) + var(--wave-value-space)) 0 var(--wave-cluster-label);
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+.wave-axis-ticks {
+  position: relative;
+  height: 1.25em;
+  font-size: 0.83em;
+}
+
+.wave-axis-ticks bdi {
+  position: absolute;
+  left: var(--tick);
+  transform: translateX(-50%);
+}
+
+@media screen and (max-width: 700px), screen and (orientation: portrait) {
+  .wave-slide .section-label { font-size: 0.79em; }
+  .wave-slide h2 { font-size: clamp(1.45rem, 4.4cqw, 2.5rem); }
+  .wave-chart { --wave-label: 0em; --wave-gap: 0em; }
+  .wave-plot-group { grid-template-columns: minmax(0, 1fr); }
+  .wave-plot-group h3 { margin-block-end: 0.12em; }
+}
+
+@media print {
+  .wave-categories input:not(:checked) + span { display: none; }
+}
