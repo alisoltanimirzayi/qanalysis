@@ -9,6 +9,14 @@
     { id: 4, name: "موج چهارم", clusters: 3 },
     { id: 5, name: "موج پنجم", clusters: 2 },
   ];
+  // Wave 5 stores seven responses in each profile, in a different order from waves 3 and 4.
+  const contactOptions = [
+    { label: "تلویزیون", key: "television", profileIndex: 2, wave5Label: "تلویزیون یا رادیو" },
+    { label: "موبایل و برنامه‌ها", key: "mobileApps", profileIndex: 1 },
+    { label: "کتاب قرآن شخصی", key: "printedQuran", profileIndex: 0, wave5Label: "قرآن کاغذی" },
+    { label: "مسجد و نماز جماعت", key: "mosque", profileIndex: 4, wave5Label: "مدرسه، مسجد و هیئت" },
+    { label: "بدون ارتباط با قرآن", key: "noContact", profileIndex: 5 },
+  ];
   const topics = [
     {
       title: "ترکیب جمعیتی",
@@ -33,8 +41,7 @@
         {
           id: "contact",
           label: "راه‌های ارتباط با قرآن",
-          categories: ["تلویزیون", "موبایل و برنامه‌ها", "کتاب قرآن شخصی", "مسجد و نماز جماعت", "بدون ارتباط با قرآن"],
-          contactKeys: ["television", "mobileApps", "printedQuran", "mosque", "noContact"],
+          categories: contactOptions.map(option => option.label),
         },
         { id: "watchingMode", label: "شیوه‌ی تماشای محفل", categories: ["اتفاقی از تلویزیون", "چند قسمت", "همه‌ی قسمت‌ها", "بخش‌هایی در شبکه‌های اجتماعی"] },
         { id: "mahfelAwareness", label: "آشنایی با محفل", categories: ["آشنا", "ناآشنا"] },
@@ -45,10 +52,19 @@
     },
   ];
 
+  function chartValue(id, wave, cluster, category) {
+    const profile = profiles[`${wave}-${cluster}`];
+    if (id === "contact") {
+      const { key, profileIndex } = contactOptions[category];
+      return wave === 5 ? profile.quranContact[profileIndex] : contact[wave][key][cluster - 1];
+    }
+    const value = profile[id]?.[category];
+    // In the viewing-mode comparison, blank responses for non-viewers mean zero.
+    return id === "watchingMode" && value == null && profile.watch[0] === 0 ? 0 : value;
+  }
+
   function chartRow(feature, wave, cluster, category) {
-    const value = feature.contactKeys
-      ? contact[wave]?.[feature.contactKeys[category]]?.[cluster - 1]
-      : profiles[`${wave}-${cluster}`]?.[feature.id]?.[category];
+    const value = chartValue(feature.id, wave, cluster, category);
     const mark = Number.isFinite(value)
       ? `<span class="wave-bar-fill" aria-hidden="true"></span><bdi class="wave-bar-value">${percent.format(value / 100)}</bdi>`
       : '<span class="wave-bar-missing" dir="rtl">فاقد داده</span>';
@@ -59,9 +75,10 @@
   }
 
   function renderChart(plot, feature, category) {
+    const wave5Label = feature.id === "contact" && contactOptions[category].wave5Label;
     plot.innerHTML = waves.map(wave => `
       <div class="wave-plot-group" role="group" aria-labelledby="${plot.id}-${wave.id}">
-        <h3 id="${plot.id}-${wave.id}">${wave.name}</h3>
+        <h3 id="${plot.id}-${wave.id}">${wave.name}${wave.id === 5 && wave5Label ? `<br><small>${wave5Label}</small>` : ""}</h3>
         <ul class="wave-plot-rows" role="list">
           ${Array.from({ length: wave.clusters }, (_, index) => chartRow(feature, wave.id, index + 1, category)).join("")}
         </ul>
